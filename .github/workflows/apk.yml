@@ -8,25 +8,41 @@ jobs:
 build:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v4
-- uses: actions/setup-node@v4
-with:
-node-version: '20'
-- uses: actions/setup-java@v4
-with:
-distribution: 'temurin'
-java-version: '17'
-- name: Android APK Derle
-run: |
-npm init -y
-npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-mkdir -p www && cp index.html www/index.html
-npx cap init "Turbo Garaj" "com.turbogaraj.oyun" --web-dir=www
-npx cap add android
-npx cap sync android
-cd android && chmod +x gradlew && ./gradlew assembleDebug
-- name: APK Dosyasini Hazirla
-uses: actions/upload-artifact@v4
-with:
-name: TurboGaraj-APK
-path: android/app/build/outputs/apk/debug/app-debug.apk
+- name: Dosyalari Al
+uses: actions/checkout@v4
+
+  - name: Node.js Kur
+    uses: actions/setup-node@v4
+    with:
+      node-version: '20'
+
+  - name: Java 17 Kur
+    uses: actions/setup-java@v4
+    with:
+      distribution: 'temurin'
+      java-version: '17'
+
+  - name: Android SDK Kur
+    uses: android-actions/setup-android@v3
+
+  - name: Android APK Derle
+    run: |
+      rm -rf android www capacitor.config.json capacitor.config.ts package.json package-lock.json
+      mkdir -p www
+      if [ -f "index.html" ]; then
+        cp index.html www/index.html
+      else
+        cp *.html www/index.html
+      fi
+      npm init -y
+      npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+      npx cap init "Turbo Garaj" "com.turbogaraj.oyun" --web-dir=www
+      npx cap add android
+      npx cap sync android
+      cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+  - name: APK Dosyasini Hazirla
+    uses: actions/upload-artifact@v4
+    with:
+      name: TurboGaraj-APK
+      path: android/app/build/outputs/apk/debug/app-debug.apk
